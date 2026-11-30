@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Painel do Agente WhatsApp & Agenda | Studio Andressa D’Alberto</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="icon" type="image/jpeg" href="assets/logo-mark.jpg" />
+  <style>
+    :root {
+      --bg-deep: #070504;
+      --bg-card: #130f0c;
+      --bg-card-alt: #1a1410;
+      --gold-light: #f9e5a7;
+      --gold-primary: #d4af37;
+      --gold-gradient: linear-gradient(135deg, #b88728 0%, #f5dc90 50%, #c79630 100%);
+      --gold-border: rgba(212, 175, 55, 0.28);
+      --text-white: #fcf9f4;
+      --text-muted: #b5a898;
+      --green-on: #25d366;
+      --red-off: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg-deep);
+      color: var(--text-white);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      min-height: 100vh;
+      padding-bottom: 60px;
+    }
+    .topbar {
+      background: rgba(14, 11, 8, 0.92);
+      border-bottom: 1px solid var(--gold-border);
+      padding: 16px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      backdrop-filter: blur(12px);
+    }
+    .topbar-brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .topbar-brand img {
+      height: 52px;
+      mix-blend-mode: lighten;
+    }
+    .topbar-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.55rem;
+      color: var(--gold-light);
+    }
+    .topbar-sub {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+    .btn-link {
+      color: var(--gold-light);
+      text-decoration: none;
+      font-size: 0.86rem;
+      font-weight: 600;
+      border: 1px solid var(--gold-border);
+      padding: 9px 18px;
+      border-radius: 999px;
+      transition: 0.25s;
+    }
+    .btn-link:hover {
+      background: rgba(212, 175, 55, 0.15);
+    }
+
+    .container {
+      max-width: 1320px;
+      margin: 28px auto 0;
+      padding: 0 20px;
+    }
+
+    /* MASTER POWER SWITCH BANNER */
+    .power-banner {
+      background: linear-gradient(145deg, #17120e 0%, #0d0a08 100%);
+      border: 2px solid var(--gold-primary);
+      border-radius: 22px;
+      padding: 26px 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 24px;
+      margin-bottom: 28px;
+      box-shadow: 0 18px 45px rgba(0,0,0,0.7);
+      transition: 0.3s;
+    }
+    .power-banner.is-off {
+      border-color: rgba(239, 68, 68, 0.6);
+    }
+    .power-info {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+    .status-dot {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--green-on);
+      box-shadow: 0 0 18px var(--green-on);
+      flex-shrink: 0;
+      transition: 0.3s;
+    }
+    .power-banner.is-off .status-dot {
+      background: var(--red-off);
+      box-shadow: 0 0 18px var(--red-off);
+    }
+    .power-heading {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.85rem;
+      line-height: 1.15;
+    }
+    .power-desc {
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      margin-top: 4px;
+    }
+    .wa-cmd-pill {
+      display: inline-block;
+      background: rgba(212, 175, 55, 0.14);
+      border: 1px solid var(--gold-border);
+      color: var(--gold-light);
+      padding: 2px 9px;
+      border-radius: 6px;
+      font-family: monospace;
+      font-size: 0.82rem;
+    }
+
+    /* BIG TOGGLE SWITCH */
+    .switch-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      padding: 14px 28px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.98rem;
+      cursor: pointer;
+      border: none;
+      transition: 0.3s;
+      background: linear-gradient(135deg, #25d366 0%, #128c7e 100%);
+      color: #fff;
+      box-shadow: 0 10px 25px rgba(37, 211, 102, 0.35);
+    }
+    .power-banner.is-off .switch-btn {
+      background: linear-gradient(135deg, #ef4444 0%, #991b1b 100%);
+      box-shadow: 0 10px 25px rgba(239, 68, 68, 0.35);
+    }
+    .switch-btn:hover {
+      transform: translateY(-2px);
+    }
+
+    /* MAIN DASHBOARD GRID */
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 26px;
+      align-items: start;
+    }
+
+    .panel-card {
+      background: var(--bg-card);
+      border: 1px solid var(--gold-border);
+      border-radius: 20px;
+      padding: 24px;
+      margin-bottom: 24px;
+    }
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid rgba(212, 175, 55, 0.16);
+    }
+    .panel-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.5rem;
+      color: var(--gold-light);
+    }
+
+    /* APPOINTMENTS TABLE / CARDS */
+    .appt-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .appt-item {
+      background: var(--bg-card-alt);
+      border: 1px solid rgba(212, 175, 55, 0.22);
+      border-radius: 14px;
+      padding: 16px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+    .appt-client {
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--text-white);
+    }
+    .appt-service {
+      font-size: 0.88rem;
+      color: var(--gold-light);
+      margin-top: 2px;
+    }
+    .appt-meta {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+    .appt-badge {
+      background: rgba(37, 211, 102, 0.15);
+      border: 1px solid rgba(37, 211, 102, 0.4);
+      color: #4ade80;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+    .btn-del {
+      background: rgba(239, 68, 68, 0.12);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      color: #fca5a5;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 0.76rem;
+      cursor: pointer;
+    }
+
+    /* WHATSAPP LIVE SIMULATOR */
+    .wa-phone-frame {
+      background: #0b141a;
+      border: 2px solid var(--gold-border);
+      border-radius: 24px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      height: 670px;
+      box-shadow: 0 22px 50px rgba(0,0,0,0.85);
+    }
+    .wa-header {
+      background: #202c33;
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+    .wa-header-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .wa-avatar {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 1.5px solid var(--gold-primary);
+    }
+    .wa-contact-name {
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: #e9edef;
+    }
+    .wa-contact-status {
+      font-size: 0.74rem;
+      color: #25d366;
+    }
+    .wa-quick-bar {
+      background: #182229;
+      padding: 8px 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+    .wa-chip {
+      background: rgba(212, 175, 55, 0.15);
+      border: 1px solid var(--gold-border);
+      color: var(--gold-light);
+      font-size: 0.72rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .wa-chip:hover {
+      background: var(--gold-gradient);
+      color: #120d06;
+      font-weight: 700;
+    }
+    .wa-messages {
+      flex: 1;
+      padding: 16px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      background: radial-gradient(circle at center, #111b21 0%, #0b141a 100%);
+    }
+    .wa-bubble {
+      max-width: 85%;
+      padding: 10px 14px;
+      border-radius: 14px;
+      font-size: 0.86rem;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      position: relative;
+    }
+    .wa-bubble.incoming {
+      align-self: flex-end;
+      background: #005c4b;
+      color: #e9edef;
+      border-bottom-right-radius: 2px;
+    }
+    .wa-bubble.outgoing {
+      align-self: flex-start;
+      background: #202c33;
+      color: #e9edef;
+      border-bottom-left-radius: 2px;
+      border: 1px solid rgba(212, 175, 55, 0.2);
+    }
+    .wa-bubble.system-notice {
+      align-self: center;
+      background: rgba(239, 68, 68, 0.18);
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      color: #fca5a5;
+      font-size: 0.78rem;
+      text-align: center;
+    }
+    .wa-input-bar {
+      background: #202c33;
+      padding: 12px;
+      display: flex;
+      gap: 10px;
+    }
+    .wa-input {
+      flex: 1;
+      background: #2a3942;
+      border: none;
+      border-radius: 999px;
+      padding: 11px 18px;
+      color: #fff;
+      font-size: 0.88rem;
+      outline: none;
+    }
+    .wa-send-btn {
+      background: #00a884;
+      color: #fff;
+      border: none;
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    @media (max-width: 960px) {
+      .dashboard-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="topbar-brand">
+      <img src="assets/logo-mark.jpg" alt="Studio Andressa D'Alberto" />
+      <div>
+        <div class="topbar-title">🛡️ Painel Exclusivo do Moderador (Jonathan)</div>
+        <div class="topbar-sub">Controle de Assinatura • Cliente: Studio Andressa D’Alberto • (11) 98637-5224</div>
+      </div>
+    </div>
+    <div style="display: flex; gap: 12px;">
+      <a href="/" class="btn-link">← Ver Site da Cliente (Versão Limpa)</a>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- MASTER ON/OFF SWITCH FOR MODERATOR -->
+    <section class="power-banner is-off" id="powerBanner">
+      <div class="power-info">
+        <div class="status-dot" id="statusDot"></div>
+        <div>
+          <h1 class="power-heading" id="powerHeading">Plano da Cliente: Somente Site (Agente Desativado pelo Moderador) 🔒</h1>
+          <p class="power-desc" id="powerDesc">
+            A cliente ainda não contratou o Agente de WhatsApp. O site funciona 100% na versão normal (redirecionando para o WhatsApp manual dela) e o robô está bloqueado.
+          </p>
+          <p class="power-desc" style="margin-top: 6px;">
+            🔑 <strong>Controle Exclusivo Seu (Moderador com PIN 1910):</strong> A cliente não tem acesso para ativar. Apenas você pode liberar clicando no botão ao lado ou enviando <span class="wa-cmd-pill">#ativar 1910</span> / <span class="wa-cmd-pill">#desativar 1910</span>.
+          </p>
+        </div>
+      </div>
+
+      <button class="switch-btn" id="masterToggleBtn" onclick="toggleAgent()">
+        <span id="toggleIcon">🔓</span>
+        <span id="toggleText">LIBERAR AGENTE PARA A CLIENTE</span>
+      </button>
+    </section>
+
+    <div class="dashboard-grid">
+
+      <!-- LEFT COLUMN: APPOINTMENTS & CONNECTION GUIDE -->
+      <div>
+        <div class="panel-card">
+          <div class="panel-header">
+            <h2 class="panel-title">📅 Agendamentos Recebidos (Tempo Real)</h2>
+            <span style="font-size: 0.8rem; color: var(--text-muted);" id="apptCount">Carregando...</span>
+          </div>
+          <div class="appt-list" id="apptList"></div>
+        </div>
+
+        <div class="panel-card">
+          <div class="panel-header">
+            <h2 class="panel-title">🔗 Tabela Completa de Comandos no WhatsApp (PT-BR)</h2>
+          </div>
+          <div style="font-size: 0.88rem; color: var(--text-muted); line-height: 1.65; display: flex; flex-direction: column; gap: 10px;">
+            <p>
+              <strong>🟢 Ligar o Assistente:</strong> <span class="wa-cmd-pill">#ligar</span>, <span class="wa-cmd-pill">#ativar</span> ou <span class="wa-cmd-pill">#iniciar</span>
+            </p>
+            <p>
+              <strong>🔴 Desligar / Pausar o Assistente:</strong> <span class="wa-cmd-pill">#desligar</span>, <span class="wa-cmd-pill">#pausar</span> ou <span class="wa-cmd-pill">#parar</span>
+            </p>
+            <p>
+              <strong>📊 Ver Resumo & Situação da Agenda:</strong> <span class="wa-cmd-pill">#agenda</span>, <span class="wa-cmd-pill">#resumo</span> ou <span class="wa-cmd-pill">#situacao</span>
+            </p>
+            <p>
+              <strong>👩🏻 Falar Pessoalmente com a Profissional:</strong> <span class="wa-cmd-pill">#andressa</span>, <span class="wa-cmd-pill">#atendente</span> ou <span class="wa-cmd-pill">#humano</span> (e <span class="wa-cmd-pill">#retomar</span> para voltar ao assistente automático)
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT COLUMN: LIVE WHATSAPP SIMULATOR -->
+      <div>
+        <div class="wa-phone-frame">
+          <div class="wa-header">
+            <div class="wa-header-left">
+              <img src="assets/andressa-foto.jpg" alt="Andressa" class="wa-avatar" />
+              <div>
+                <div class="wa-contact-name">Studio Andressa D’Alberto (Teste ao Vivo)</div>
+                <div class="wa-contact-status" id="waSimStatus">● Agente IA Online — Responde na hora</div>
+              </div>
+            </div>
+            <button class="wa-chip" onclick="resetConversation()">🔄 Reiniciar Conversa</button>
+          </div>
+
+          <div class="wa-quick-bar">
+            <button class="wa-chip" onclick="sendQuick('Oi! Quero agendar um horário')">👋 Testar como Cliente</button>
+            <button class="wa-chip" onclick="sendQuick('Olá Andressa! Vim pelo site e quero agendar Aplicação de Alongamento + Cutilagem e Esmaltação em Gel')">🌐 Simular Vinda do Site</button>
+            <button class="wa-chip" onclick="sendQuick('#situacao 1910')">🛡️ #situacao 1910</button>
+            <button class="wa-chip" onclick="sendQuick('#ativar 1910')">🔓 #ativar 1910 (Liberar)</button>
+            <button class="wa-chip" onclick="sendQuick('#desativar 1910')">🔒 #desativar 1910 (Bloquear)</button>
+          </div>
+
+          <div class="wa-messages" id="waMessages">
+            <div class="wa-bubble outgoing">Olá! ✨ Este é o simulador conectado ao vivo com o Agente de WhatsApp do <strong>Studio Andressa D’Alberto</strong>.
+
+Clique em um dos botões rápidos acima ou digite <strong>"Oi"</strong> abaixo para testar um agendamento completo (e veja ele aparecer na Agenda ao lado!).</div>
+          </div>
+
+          <form class="wa-input-bar" onsubmit="handleChatSubmit(event)">
+            <input type="text" id="waInput" class="wa-input" placeholder="Digite como cliente (ex: Oi, 1, 2...) ou #desligar / #ligar" autocomplete="off" />
+            <button type="submit" class="wa-send-btn">➤</button>
+          </form>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <script>
+    let currentAgentEnabled = true;
+
+    async function loadDashboard() {
+      const res = await fetch('/api/status');
+      const data = await res.json();
+      updatePowerUI(data.agent_enabled);
+      renderAppointments(data.appointments || []);
+    }
+
+    function updatePowerUI(enabled) {
+      currentAgentEnabled = enabled;
+      const banner = document.getElementById('powerBanner');
+      const heading = document.getElementById('powerHeading');
+      const desc = document.getElementById('powerDesc');
+      const btnText = document.getElementById('toggleText');
+      const btnIcon = document.getElementById('toggleIcon');
+      const simStatus = document.getElementById('waSimStatus');
+
+      if (enabled) {
+        banner.classList.remove('is-off');
+        heading.textContent = 'Plano da Cliente: Site + Agente WhatsApp LIBERADO 🟢';
+        desc.textContent = 'Você (Moderador) liberou o módulo de Agente para esta cliente. O robô está respondendo e agendando automaticamente.';
+        btnText.textContent = 'BLOQUEAR / DESATIVAR AGENTE';
+        btnIcon.textContent = '🔒';
+        simStatus.textContent = '● Módulo Agente Liberado pelo Moderador';
+        simStatus.style.color = '#25d366';
+      } else {
+        banner.classList.add('is-off');
+        heading.textContent = 'Plano da Cliente: Somente Site (Agente Bloqueado pelo Moderador) 🔒';
+        desc.textContent = 'A cliente ainda não paga pelo Agente. O site dela funciona normalmente na versão padrão e o Agente de WhatsApp está desativado.';
+        btnText.textContent = 'LIBERAR AGENTE PARA A CLIENTE';
+        btnIcon.textContent = '🔓';
+        simStatus.textContent = '🔒 Agente Bloqueado (Plano Somente Site)';
+        simStatus.style.color = '#fca5a5';
+      }
+    }
+
+    async function toggleAgent() {
+      const res = await fetch('/api/toggle', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ agent_enabled: !currentAgentEnabled })
+      });
+      const data = await res.json();
+      updatePowerUI(data.agent_enabled);
+    }
+
+    function renderAppointments(appts) {
+      const list = document.getElementById('apptList');
+      const countEl = document.getElementById('apptCount');
+      countEl.textContent = `${appts.length} agendamento(s) registrado(s)`;
+
+      if (appts.length === 0) {
+        list.innerHTML = `<div style="color: var(--text-muted); font-size: 0.9rem;">Nenhum agendamento registrado ainda.</div>`;
+        return;
+      }
+
+      list.innerHTML = appts.map(a => {
+        const addonsTxt = (a.addons && a.addons.length) ? ` + ${a.addons.join(', ')}` : '';
+        const priceFormatted = Number(a.total_price || 0).toFixed(2).replace('.', ',');
+        return `
+          <div class="appt-item">
+            <div>
+              <div class="appt-client">👩🏻 ${a.client_name} <span style="font-weight:400; font-size:0.8rem; color:var(--text-muted);">(${a.client_phone})</span></div>
+              <div class="appt-service">💅 ${a.service}${addonsTxt}</div>
+              <div class="appt-meta">📅 Data: <strong>${a.date}</strong> às <strong>${a.time}</strong> • 💰 R$ ${priceFormatted} • Origem: ${a.source || 'WhatsApp'}</div>
+            </div>
+            <div style="display:flex; align-items:center; gap:10px;">
+              <span class="appt-badge">✓ ${a.status}</span>
+              <button class="btn-del" onclick="deleteAppointment('${a.id}')">Liberar Horário</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function deleteAppointment(id) {
+      await fetch(`/api/appointments/${id}`, { method: 'DELETE' });
+      loadDashboard();
+    }
+
+    function appendBubble(text, type) {
+      const box = document.getElementById('waMessages');
+      const div = document.createElement('div');
+      div.className = `wa-bubble ${type}`;
+      div.textContent = text;
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    async function sendToAgent(text) {
+      appendBubble(text, 'incoming');
+      const res = await fetch('/api/whatsapp/webhook', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ phone: '11998887766', name: 'Cliente Teste', text })
+      });
+      const data = await res.json();
+      if (typeof data.agent_enabled === 'boolean') {
+        updatePowerUI(data.agent_enabled);
+      }
+      if (data.replied && data.reply) {
+        setTimeout(() => {
+          appendBubble(data.reply, 'outgoing');
+          loadDashboard();
+        }, 300);
+      } else {
+        setTimeout(() => {
+          appendBubble('⏸️ [Agente Desligado: O robô não respondeu porque está pausado. Clique em LIGAR AGORA no topo ou envie #ligar]', 'system-notice');
+        }, 250);
+      }
+    }
+
+    function handleChatSubmit(e) {
+      e.preventDefault();
+      const input = document.getElementById('waInput');
+      const val = input.value.trim();
+      if (!val) return;
+      input.value = '';
+      sendToAgent(val);
+    }
+
+    function sendQuick(text) {
+      sendToAgent(text);
+    }
+
+    async function resetConversation() {
+      await fetch('/api/whatsapp/reset?phone=11998887766', { method: 'POST' });
+      document.getElementById('waMessages').innerHTML = '';
+      appendBubble('Conversa reiniciada! Envie "Oi" ou clique em um botão acima para testar novamente.', 'outgoing');
+    }
+
+    loadDashboard();
+  </script>
+</body>
+</html>
